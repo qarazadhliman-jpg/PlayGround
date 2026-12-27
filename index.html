@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="az">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+  <title>Avtobus Şəhəri</title>
+  <style>
+    :root { --orange:#ffb000; --cream:#fff3c4; --ink:#17202a; }
+    * { box-sizing:border-box; }
+    html,body { width:100%; height:100%; margin:0; overflow:hidden; background:#8dcaf0; font-family:Arial,Helvetica,sans-serif; }
+    canvas { display:block; width:100%; height:100%; }
+    #hud { position:absolute; inset:0; pointer-events:none; color:#fff; text-shadow:0 2px 3px rgba(0,0,0,.45); }
+    #brand { position:absolute; top:20px; left:24px; display:flex; align-items:center; gap:10px; }
+    #logo { width:44px;height:44px;border-radius:50%;background:var(--orange);display:grid;place-items:center;box-shadow:0 3px 12px #0004; }
+    #logo svg { width:29px; }
+    #brand b { font-size:23px; letter-spacing:-1px; }
+    #brand span { display:block;font-size:10px;letter-spacing:3px;opacity:.85;margin-top:2px; }
+    #route { position:absolute; top:22px; left:50%; transform:translateX(-50%); min-width:250px; text-align:center; }
+    #route .label { font-size:10px; letter-spacing:3px; opacity:.8; }
+    #routeCard { margin:4px auto 0; display:inline-flex; gap:10px; align-items:center; background:#17202acc; padding:8px 15px; border-radius:8px; backdrop-filter:blur(8px); }
+    #routeCard strong { color:var(--orange); font-size:17px; }
+    #routeCard i { width:38px;height:1px;background:#fff7;position:relative }.n
+    #stats { position:absolute; top:20px; right:22px; display:flex; gap:8px; }
+    .stat { height:50px; min-width:76px; background:#17202acb; border-radius:8px; padding:8px 11px; backdrop-filter:blur(8px); }
+    .stat small { display:block;font-size:8px;letter-spacing:2px;opacity:.75}.stat strong{font-size:18px}.stat strong em{font-size:10px;font-style:normal;color:#bbb}
+    #mission { position:absolute; left:24px; bottom:28px; width:260px; background:#17202add; border-left:4px solid var(--orange); border-radius:7px; padding:12px 15px; backdrop-filter:blur(8px); }
+    #mission small { font-size:9px; letter-spacing:2px;color:var(--orange)}
+    #mission p { margin:6px 0 9px;font-weight:bold;font-size:14px}
+    #progress { height:5px;background:#ffffff26;border-radius:5px;overflow:hidden}.n
+    #progress div { height:100%;width:32%;background:var(--orange);transition:.3s }
+    #speedometer { position:absolute; right:28px; bottom:26px; width:150px;height:150px; border-radius:50%; background:radial-gradient(circle,#17202ada 0 56%,#17202aeb 57% 70%,transparent 71%),conic-gradient(from 220deg,var(--orange) 0 40%,#fff5 40% 75%,transparent 75%); border:1px solid #fff3; display:grid; place-items:center; }
+    #speedometer:before { content:'';position:absolute;width:106px;height:106px;border-radius:50%;border:1px solid #fff4 }
+    #speed { text-align:center;z-index:2 }.n
+    #speed strong {display:block;font-size:34px;line-height:32px}.n
+    #speed span {font-size:8px;letter-spacing:3px;opacity:.75}
+    #needle { position:absolute;width:5px;height:47px;background:var(--orange);bottom:74px;left:73px;transform-origin:50% 100%;transform:rotate(-35deg);border-radius:4px }
+    #controls { position:absolute; left:50%; bottom:23px; transform:translateX(-50%); display:flex; gap:8px; pointer-events:auto }
+    .key { width:48px;height:48px;border:1px solid #ffffff55;background:#17202aaa;border-radius:8px;color:#fff;display:grid;place-items:center;font-size:18px;user-select:none;touch-action:none;backdrop-filter:blur(6px)}
+    .key.on { background:var(--orange);color:#17202a }.n
+    #start { position:absolute; inset:0; z-index:5; background:linear-gradient(90deg,#17202acb,#17202a44 65%,transparent); display:flex; align-items:center; padding-left:8%; color:#fff }
+    #start.hidden { display:none }
+    #startBox { max-width:430px }.n
+    #start h1 {font-size:55px;line-height:.92;margin:12px 0 16px;letter-spacing:-3px}.n
+    #start h1 em {color:var(--orange);font-style:normal}.n
+    #start p {font-size:16px;line-height:1.6;color:#fffda9}.n
+    #startButton { pointer-events:auto;border:0;border-radius:7px;background:var(--orange);color:#17202a;font-weight:bold;font-size:15px;padding:15px 22px;cursor:pointer;box-shadow:0 8px 30px #0004 }
+    #startButton span {margin-left:20px}.n
+    #pause { position:absolute;top:20px;left:86px;width:38px;height:38px;border:1px solid #ffffff55;border-radius:50%;background:#17202a88;color:#fff;pointer-events:auto;display:none }
+    @media(max-width:700px){#brand b{font-size:17px}#brand span{display:none}#route{top:74px}#stats{top:10px;right:10px}.stat{min-width:58px;height:42px}.stat:nth-child(2){display:none}#mission{left:10px;bottom:82px;width:220px}#speedometer{width:112px;height:112px;right:10px;bottom:78px}#speedometer:before{width:78px;height:78px}#speed strong{font-size:26px}#needle{width:4px;height:35px;bottom:56px;left:54px}#controls{bottom:10px}.key{width:44px;height:44px}#start{padding:25px}#start h1{font-size:44px}#brand{left:10px;top:10px}#logo{width:38px;height:38px}}
+  </style>
+</head>
+<body>
+  <canvas id="game"></canvas>
+  <div id="hud">
+    <div id="brand"><div id="logo"><svg viewBox="0 0 32 32"><rect x="5" y="4" rx="3" width="22" height="23" fill="#17202a"/><rect x="8" y="7" width="16" height="9" rx="2" fill="#fff"/><circle cx="10" cy="23" r="2" fill="#ffb000"/><circle cx="22" cy="23" r="2" fill="#ffb000"/><rect x="11" y="18" width="10" height="3" rx="1" fill="#ffb000"/></svg></div><div><b>BakıKöç</b><span>ŞƏHƏR XƏTLƏRI</span></div></div>
+    <div id="route"><div class="label">AKTİV MARŞRUT</div><div id="routeCard"><strong>H1</strong><i></i><span>Həzi Aslanov</span></div></div>
+    <div id="stats"><div class="stat"><small>SÜRƏT</small><strong><span id="kmh">0</span> <em>km/h</em></strong></div><div class="stat"><small>PUL</small><strong>₼<span id="money">240</span></strong></div><div class="stat"><small>SAAT</small><strong id="clock">08:42</strong></div></div>
+    <div id="mission"><small>YENİ QOŞULMA</small><p id="missionText">Növbəti dayanacağa gedin</p><div id="progress"><div id="progressBar"></div></div></div>
+    <div id="speedometer"><div id="needle"></div><div id="speed"><strong id="speedBig">0</strong><span>km/h</span></div></div>
+    <div id="controls"><div class="key" data-key="ArrowLeft">◀</div><div class="key" data-key="ArrowDown">▼</div><div class="key" data-key="ArrowUp">▲</div><div class="key" data-key="ArrowRight">▶</div></div>
+  </div>
+  <div id="start"><div id="startBox"><small style="letter-spacing:4px;color:#ffb000">Bakı şəhər avtobus xidməti</small><h1>ŞƏHƏRƏ<br><em>YOLÇULUĞA</em><br>BAŞLA</h1><p>Marşrutunu tamamla, sərnişinləri topla və vaxtında çatdır.</p><button id="startButton">OYUNA BAŞLA <span>→</span></button></div></div>
+<script type="module" src="/game.js"></script>
+</body>
+</html>
